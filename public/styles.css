@@ -1,0 +1,739 @@
+/* Universal styles - layout, spacing, etc. (no colors) */
+body {
+  transition: background-color .2s ease, color .2s ease;
+}
+
+/* Table width and column improvements */
+.container {
+  max-width: 1600px; /* Allow even wider table for increased columns */
+}
+
+/* Column width optimizations */
+.table th:nth-child(1) { width: 40px; }   /* Checkbox column */
+.table th:nth-child(2) { width: 80px; }   /* Slot column */
+.table th:nth-child(3) { width: 200px; }  /* Name column - wider */
+.table th:nth-child(4) { width: 100px; }  /* Quality column - wider */
+.table th:nth-child(5) { width: 120px; }  /* Drop Type column */
+.table th:nth-child(6) { width: 210px; }  /* Location column - 50% wider (140px -> 210px) */
+.table th:nth-child(7) { width: 140px; }  /* Details column */
+.table th:nth-child(8) { width: 120px; }  /* Phase/Collection column */
+.table th:nth-child(9) { width: 180px; }  /* Notes column - 50% wider (120px -> 180px) */
+.table th:nth-child(10) { width: 60px; }  /* Actions column */
+
+/* Quality dropdown styling */
+.table .form-select {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.25rem 1.5rem 0.25rem 0.5rem !important;
+  font-size: inherit;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.5rem center !important;
+  background-size: 16px 12px !important;
+}
+
+.table .form-select:focus {
+  border: 1px solid #86b7fe !important;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+}
+
+/* Actions column styling */
+.table td:last-child {
+  text-align: right;
+  padding-right: 0.75rem;
+}
+
+.table td:last-child .btn {
+  border-radius: 50% !important;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table td:last-child .btn i {
+  font-size: 80%;
+}
+
+/* Hide X button by default, show only on row hover */
+.table td:last-child .btn {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.table tr:hover td:last-child .btn {
+  opacity: 1;
+}
+
+/* Remove border between Notes and Actions columns on hover */
+.table td:nth-child(9):hover,
+.table td:nth-child(9):hover + td {
+  border-right: none !important;
+}
+
+.table td:last-child:hover,
+.table td:last-child:hover {
+  border-left: none !important;
+}
+
+/* Also remove for the previous cell when hovering actions */
+.table tr:hover td:nth-child(9) {
+  border-right: none !important;
+}
+
+.card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  font-weight: 600;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+.form-control {
+  border-radius: 6px;
+}
+
+.form-control::placeholder {
+  opacity: 1;
+}
+
+.btn-outline-secondary {
+  background-color: transparent;
+}
+
+.btn-outline-secondary:hover {
+  background-color: rgba(0,0,0,0.05);
+}
+
+.table > :not(caption) > * > * {
+  background-color: transparent;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+.nav-tabs {
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+.nav-tabs .nav-item.show .nav-link,
+.nav-tabs .nav-link.active {
+  border-width: 1px;
+  border-style: solid;
+  border-bottom: transparent;
+}
+
+/* Quality colors */
+.quality-poor { 
+  color: #9d9d9d !important; 
+  font-weight: 600; 
+}
+
+.quality-common { 
+  color: #ffffff !important; 
+  font-weight: 600; 
+}
+
+.quality-uncommon { 
+  color: #1eff00 !important; 
+  font-weight: 600; 
+}
+
+.quality-rare { 
+  color: #0070dd !important; 
+  font-weight: 600; 
+}
+
+.quality-epic { 
+  color: #a335ee !important; 
+  font-weight: 600; 
+}
+
+.quality-legendary { 
+  color: #ff8000 !important; 
+  font-weight: 600; 
+}
+
+.quality-artifact { 
+  color: #e6cc80 !important; 
+  font-weight: 600; 
+}
+
+.quality-heirloom { 
+  color: #00ccff !important; 
+  font-weight: 600; 
+}
+
+.quality-n-a { 
+  font-weight: 600; 
+}
+
+/* Collection status highlighting */
+.row-collected {
+  border-left: 4px solid #28a745;
+}
+
+/* Sorting icons */
+.sort-icon::before {
+  content: "↕";
+  opacity: 0.3;
+  margin-left: 4px;
+}
+
+.sort-icon.asc::before {
+  content: "↑";
+  opacity: 1;
+}
+
+.sort-icon.desc::before {
+  content: "↓";
+  opacity: 1;
+}
+
+/* Progress bar styling */
+.progress {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  transition: width 0.3s ease;
+}
+
+/* Collection checkbox */
+.collection-checkbox {
+  transform: scale(1.2);
+  cursor: pointer;
+}
+
+/* Inline editing */
+[contenteditable="true"] {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 2px 4px;
+  min-height: 20px;
+  cursor: text;
+}
+
+[contenteditable="true"]:hover {
+  border-color: rgba(0, 123, 255, 0.3);
+}
+
+[contenteditable="true"]:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.form-select-sm {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Action buttons */
+.btn-action {
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.btn-sm {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  line-height: 1.2;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .progress-stat {
+    font-size: 0.875rem;
+  }
+  
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+  
+  .btn-sm {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+  }
+}
+
+/* Empty state */
+.empty-state h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  margin-bottom: 0;
+}
+
+/* Character close button */
+.character-close {
+  cursor: pointer;
+  font-weight: bold;
+  opacity: 0.7;
+}
+
+.character-close:hover {
+  opacity: 1;
+}
+
+/* LIGHT THEME COLORS */
+body.light-theme {
+  background-color: #f2f4f7;
+  color: #1f2937;
+}
+
+body.light-theme .card {
+  background-color: #e7ecf3;
+  border-color: #c9d4e1;
+  color: #1f2937;
+}
+
+body.light-theme .card-header {
+  background-color: #dfe6ee;
+  color: #1f2937;
+  border-bottom-color: #c9d4e1;
+}
+
+body.light-theme .form-label {
+  color: #1f2937;
+}
+
+body.light-theme .form-control {
+  background-color: #ffffff;
+  color: #1f2937;
+  border-color: #cbd5e1;
+}
+
+body.light-theme .form-control::placeholder {
+  color: #6c757d;
+}
+
+body.light-theme .btn-outline-secondary {
+  color: #1f2937;
+  border-color: #c1c9d2;
+  background-color: #f8f9fa;
+}
+
+body.light-theme .btn-outline-secondary:hover {
+  background-color: #eef1f4;
+  color: #111827;
+  border-color: #b5bec9;
+}
+
+body.light-theme .table {
+  color: #1f2937;
+}
+
+body.light-theme .table > :not(caption) > * > * {
+  border-bottom-color: #c9d4e1;
+}
+
+body.light-theme .table thead th {
+  color: #1f2937;
+}
+
+body.light-theme .table-light {
+  --bs-table-bg: #dfe6ee;
+  --bs-table-color: #1f2937;
+}
+
+body.light-theme .nav-tabs {
+  border-bottom-color: #c9d4e1;
+}
+
+body.light-theme .nav-tabs .nav-link {
+  color: #1f2937;
+}
+
+body.light-theme .nav-tabs .nav-item.show .nav-link,
+body.light-theme .nav-tabs .nav-link.active {
+  color: #111827;
+  background-color: #ffffff;
+  border-color: #c9d4e1 #c9d4e1 transparent;
+}
+
+body.light-theme h1, 
+body.light-theme h2, 
+body.light-theme h3, 
+body.light-theme h4, 
+body.light-theme h5, 
+body.light-theme h6, 
+body.light-theme strong {
+  color: #111827;
+}
+
+body.light-theme small, 
+body.light-theme .text-muted {
+  color: #6c757d !important;
+}
+
+body.light-theme a, 
+body.light-theme .btn-link {
+  color: #0b5ed7;
+}
+
+body.light-theme a:hover, 
+body.light-theme .btn-link:hover {
+  color: #0a58ca;
+}
+
+body.light-theme .row-collected {
+  background-color: #d4edda !important;
+}
+
+body.light-theme .table .form-select {
+  color: #1f2937 !important;
+}
+
+body.light-theme .quality-n-a {
+  color: #000000 !important;
+}
+
+/* DARK THEME COLORS */
+body.dark-theme {
+  background-color: rgba(15,20,25, 0.93);
+  color: #f1f5f9;
+}
+
+body.dark-theme .card {
+  background-color: #212a36;
+  border-color: #3a4a5c;
+  color: #f1f5f9;
+}
+
+body.dark-theme .card-header {
+  background-color: #1c2430;
+  color: #f1f5f9;
+  border-bottom-color: #3a4a5c;
+}
+
+body.dark-theme .form-label {
+  color: #f1f5f9;
+}
+
+body.dark-theme .form-control {
+  background-color: #2a3442;
+  color: #f1f5f9;
+  border-color: #3a4a5c;
+}
+
+body.dark-theme .form-control::placeholder {
+  color: #9fb0c3;
+}
+
+body.dark-theme .btn-outline-secondary {
+  color: #f1f5f9;
+  border-color: #3a4a5c;
+  background-color: transparent;
+}
+
+body.dark-theme .btn-outline-secondary:hover {
+  background-color: rgba(255,255,255,0.10);
+}
+
+body.dark-theme .table {
+  color: #f1f5f9;
+}
+
+body.dark-theme .table .form-select {
+  color: #f1f5f9 !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f1f5f9' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e") !important;
+}
+
+body.dark-theme .table > :not(caption) > * > * {
+  border-bottom-color: #3a4a5c;
+}
+
+body.dark-theme .table thead th {
+  color: #ffffff;
+}
+
+body.dark-theme .table td, 
+body.dark-theme .table th {
+  color: #e9eef5;
+}
+
+body.dark-theme .table-light {
+  --bs-table-bg: #1c2430;
+  --bs-table-color: #f1f5f9;
+}
+
+body.dark-theme .nav-tabs {
+  border-bottom-color: #3a4a5c;
+}
+
+body.dark-theme .nav-tabs .nav-link {
+  color: #f1f5f9;
+}
+
+body.dark-theme .nav-tabs .nav-item.show .nav-link,
+body.dark-theme .nav-tabs .nav-link.active {
+  color: #ffffff;
+  background-color: #2b3745;
+  border-color: #3a4a5c #3a4a5c transparent;
+}
+
+body.dark-theme h1, 
+body.dark-theme h2, 
+body.dark-theme h3, 
+body.dark-theme h4, 
+body.dark-theme h5, 
+body.dark-theme h6, 
+body.dark-theme strong {
+  color: #ffffff;
+}
+
+body.dark-theme small, 
+body.dark-theme .text-muted {
+  color: #d5dde6 !important;
+}
+
+body.dark-theme a, 
+body.dark-theme .btn-link {
+  color: #a8c8ff;
+}
+
+body.dark-theme a:hover, 
+body.dark-theme .btn-link:hover {
+  color: #c2d8ff;
+}
+
+body.dark-theme .row-collected {
+  background-color: #1e3a28 !important;
+}
+
+body.dark-theme .quality-n-a {
+  color: #ffffff !important;
+}
+
+/* Phase Pills */
+.phase-pill {
+  margin: 2px;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 500;
+  text-transform: none;
+  white-space: nowrap;
+  border: 1px solid;
+  cursor: default;
+}
+
+.phase-pill:disabled {
+  opacity: 1;
+}
+
+/* Phase-specific colors */
+.phase-phase1mc {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: white;
+}
+
+.phase-phase2pvepvp {
+  background-color: #fd7e14;
+  border-color: #fd7e14;
+  color: white;
+}
+
+.phase-phase3bwl {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: black;
+}
+
+.phase-phase4zg {
+  background-color: #20c997;
+  border-color: #20c997;
+  color: white;
+}
+
+.phase-phase5aq {
+  background-color: #0dcaf0;
+  border-color: #0dcaf0;
+  color: black;
+}
+
+.phase-phase6naxx {
+  background-color: #6f42c1;
+  border-color: #6f42c1;
+  color: white;
+}
+
+/* Tier set colors */
+.phase-t0, .phase-t05, .phase-t1, .phase-t2, .phase-t25, .phase-t3 {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: white;
+}
+
+/* Collection category colors */
+.phase-factions {
+  background-color: #198754;
+  border-color: #198754;
+  color: white;
+}
+
+.phase-titles {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  color: white;
+}
+
+.phase-toysfunitems {
+  background-color: #e83e8c;
+  border-color: #e83e8c;
+  color: white;
+}
+
+.phase-quests {
+  background-color: #795548;
+  border-color: #795548;
+  color: white;
+}
+
+.phase-engineering {
+  background-color: #ff5722;
+  border-color: #ff5722;
+  color: white;
+}
+
+/* Tag pill wrapper for unified design */
+.tag-pill-wrapper {
+  border: 1px solid;
+  padding: 0.25rem 0.5rem;
+  position: relative;
+}
+
+.tag-pill-wrapper:hover {
+  opacity: 0.9;
+}
+
+/* Action buttons (edit/delete) - hidden by default */
+.tag-action-btn {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.2rem;
+}
+
+/* Show action buttons on wrapper hover */
+.tag-pill-wrapper:hover .tag-action-btn {
+  opacity: 1;
+}
+
+/* Main pill button styling */
+.tag-pill-main {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.3rem;
+}
+
+.tag-pill-main:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Active filter state */
+.tag-pill-wrapper.active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+body.light-theme .tag-pill-wrapper.active {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-theme .tag-pill-wrapper.active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* Active state for table pills */
+.phase-pill.active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+body.light-theme .phase-pill.active {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-theme .phase-pill.active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* Fix sticky header and optimize viewport usage */
+.table-responsive {
+  /* max-height: calc(100vh - 280px); */
+  overflow-y: auto;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: inherit;
+}
+
+body.light-theme .table thead th {
+  background-color: var(--bs-light);
+}
+
+body.dark-theme .table thead th {
+  background-color: var(--bs-dark);
+}
+
+/* Remove bottom padding from main container */
+.container.py-4 {
+  padding-bottom: 0 !important;
+}
+
+/* Viewport optimization - only the main content area (red box) should be 100vh */
+.main-content-area {
+  height: calc(100vh - 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.filters-section {
+  flex-shrink: 0;
+}
+
+.table-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.table-container .card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+}
+
+.table-responsive {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.add-item-section {
+  flex-shrink: 0;
+  padding: 0.5rem 0;
+  margin: 1rem 0;
+}

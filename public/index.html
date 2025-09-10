@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WoW Collection Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/styles.css?v=2" rel="stylesheet">
+  </head>
+  <body>
+    <div class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><i class="fas fa-hat-wizard text-primary"></i> WoW Collection Tracker</h1>
+        <div class="d-flex align-items-center gap-2">
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" id="themeToggle">
+            <label class="form-check-label" for="themeToggle">Dark mode</label>
+          </div>
+          <button id="addCharacterBtn" class="btn btn-outline-primary btn-sm"><i class="fas fa-plus"></i> Character</button>
+        </div>
+      </div>
+
+      <!-- Character Tabs -->
+      <ul class="nav nav-tabs mb-3" id="characterTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-main" data-bs-toggle="tab" data-bs-target="#pane-main" type="button" role="tab">
+            Main Character
+            <span class="character-close d-none ms-2" onclick="removeCharacter('main')">&times;</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="pane-main" role="tabpanel" aria-labelledby="tab-main">
+          
+          <!-- Progress Summary -->
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-md-6">
+                  <div class="d-flex gap-4">
+                    <div class="progress-stat">
+                      <span class="text-muted small">Total Items:</span>
+                      <strong id="total-items-main" class="ms-1">0</strong>
+                    </div>
+                    <div class="progress-stat">
+                      <span class="text-muted small">Collected:</span>
+                      <strong id="collected-items-main" class="ms-1 text-success">0</strong>
+                    </div>
+                    <div class="progress-stat">
+                      <span class="text-muted small">Progress:</span>
+                      <strong id="progress-percentage-main" class="ms-1">0%</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="progress" style="height: 20px;">
+                    <div id="progress-fill-main" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="col-md-3 text-end">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="tracker.openBulkImportModal('main')">
+                      <i class="fas fa-file-import"></i> Bulk Import CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="tracker.clearTab('main')">
+                      <i class="fas fa-trash-alt"></i> Clear Tab
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column Tags Manager -->
+          <div id="columnTagsManager-main" class="card mb-3">
+            <div class="card-header">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-tags text-info"></i> Column Tags Manager
+              </h5>
+            </div>
+            <div class="card-body">
+              <ul class="nav nav-tabs mb-3" id="columnTagsTabs-main" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="collection-tab-main" data-bs-toggle="tab" data-bs-target="#collection-tags-main" type="button" role="tab">
+                    Collection (Phase)
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="droptype-tab-main" data-bs-toggle="tab" data-bs-target="#droptype-tags-main" type="button" role="tab">
+                    Drop Type
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="location-tab-main" data-bs-toggle="tab" data-bs-target="#location-tags-main" type="button" role="tab">
+                    Location
+                  </button>
+                </li>
+              </ul>
+              
+              <div class="tab-content" id="columnTagsContent-main">
+                <div class="tab-pane fade show active" id="collection-tags-main" role="tabpanel">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <p class="text-muted mb-0">Manage Collection (Phase) tags</p>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" onclick="tracker.addNewTag('main', 'collection')">
+                        <i class="fas fa-plus"></i> Add Tag
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control" id="collectionSearch-main" placeholder="Search collection tags..." onkeyup="tracker.filterTags('main', 'collection', this.value)">
+                      <button class="btn btn-outline-secondary" type="button" onclick="tracker.clearCurrentFilter()" title="Clear filter">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="collectionTagList-main" class="d-flex flex-wrap gap-2">
+                    <!-- Collection tags will be populated here -->
+                  </div>
+                </div>
+                
+                <div class="tab-pane fade" id="droptype-tags-main" role="tabpanel">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <p class="text-muted mb-0">Manage Drop Type tags</p>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" onclick="tracker.addNewTag('main', 'dropType')">
+                        <i class="fas fa-plus"></i> Add Tag
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control" id="dropTypeSearch-main" placeholder="Search drop type tags..." onkeyup="tracker.filterTags('main', 'dropType', this.value)">
+                      <button class="btn btn-outline-secondary" type="button" onclick="tracker.clearCurrentFilter()" title="Clear filter">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="dropTypeTagList-main" class="d-flex flex-wrap gap-2">
+                    <!-- Drop Type tags will be populated here -->
+                  </div>
+                </div>
+                
+                <div class="tab-pane fade" id="location-tags-main" role="tabpanel">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <p class="text-muted mb-0">Manage Location tags</p>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" onclick="tracker.addNewTag('main', 'location')">
+                        <i class="fas fa-plus"></i> Add Tag
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control" id="locationSearch-main" placeholder="Search location tags..." onkeyup="tracker.filterTags('main', 'location', this.value)">
+                      <button class="btn btn-outline-secondary" type="button" onclick="tracker.clearCurrentFilter()" title="Clear filter">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="locationTagList-main" class="d-flex flex-wrap gap-2">
+                    <!-- Location tags will be populated here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="main-content-area">
+            <!-- Filters -->
+          <div class="card mb-3 filters-section">
+            <div class="card-body">
+              <div class="row g-3 align-items-center">
+                <div class="col-md-3">
+                  <input type="text" id="search-filter-main" class="form-control" placeholder="🔍 Search items...">
+                </div>
+                <div class="col-md-2">
+                  <select id="slot-filter-main" class="form-select">
+                    <option value="">All Slots</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select id="quality-filter-main" class="form-select">
+                    <option value="">All Qualities</option>
+                    <option value="Poor">Poor</option>
+                    <option value="Common">Common</option>
+                    <option value="Uncommon">Uncommon</option>
+                    <option value="Rare">Rare</option>
+                    <option value="Epic">Epic</option>
+                    <option value="Legendary">Legendary</option>
+                    <option value="Artifact">Artifact</option>
+                    <option value="Heirloom">Heirloom</option>
+                    <option value="N/A">N/A</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select id="collection-filter-main" class="form-select">
+                    <option value="">All Collections</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <div class="d-flex gap-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="show-collected-main">
+                      <label class="form-check-label" for="show-collected-main">Only Collected</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="show-uncollected-main">
+                      <label class="form-check-label" for="show-uncollected-main">Only Missing</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collection Table -->
+          <div class="card table-container">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table id="collection-table-main" class="table table-hover mb-0">
+                  <thead class="table-light sticky-top">
+                    <tr>
+                      <th width="40" class="text-center"><i class="fas fa-check"></i></th>
+                      <th class="sortable" data-sort="slot" style="cursor: pointer;">Slot <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="name" style="cursor: pointer;">Name <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="quality" style="cursor: pointer;">Quality <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="dropType" style="cursor: pointer;">Drop Type <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="location" style="cursor: pointer;">Location <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="details" style="cursor: pointer;">Details <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="collection" style="cursor: pointer;">Collection (Phase) <i class="sort-icon"></i></th>
+                      <th class="sortable" data-sort="notes" style="cursor: pointer;">Notes <i class="sort-icon"></i></th>
+                      <th width="60"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="collection-tbody-main">
+                    <!-- Items will be populated here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Item Button -->
+          <div class="add-item-section text-center">
+            <button id="addItemBtn" class="btn btn-outline-secondary"><i class="fas fa-plus"></i> Add Item</button>
+          </div>
+          </div> <!-- End main-content-area -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Character Modal -->
+    <div class="modal fade" id="addCharacterModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add New Character</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="characterNameInput" class="form-label">Character Name</label>
+              <input type="text" class="form-control" id="characterNameInput" placeholder="Enter character name" maxlength="20">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="addCharacter()">Add Character</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Import CSV Modal -->
+    <div class="modal fade" id="bulkImportModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-file-csv"></i> Bulk Import CSV</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="csvFile" class="form-label">Select CSV File</label>
+              <input type="file" class="form-control" id="csvFile" accept=".csv,.txt" />
+              <div class="form-text">Select a CSV file to import items from.</div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Import Mode</label>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="importMode" id="importAppend" value="append" checked>
+                <label class="form-check-label" for="importAppend">
+                  <strong>Append</strong> - Add items to existing collection
+                </label>
+                <div class="form-text">New items will be added alongside your current items.</div>
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="radio" name="importMode" id="importReplace" value="replace">
+                <label class="form-check-label" for="importReplace">
+                  <strong>Replace</strong> - Remove all custom items and replace with CSV
+                </label>
+                <div class="form-text text-danger"><i class="fas fa-exclamation-triangle"></i> <strong>DESTRUCTIVE:</strong> This will permanently delete all your custom items for this character!</div>
+              </div>
+            </div>
+            
+            <div class="alert alert-info">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <strong>CSV Format:</strong> Slot, Name, Quality, Drop Type, Location, Details, Phase/Collection, Notes<br>
+                  <strong>Quality Options:</strong> Poor, Common, Uncommon, Rare, Epic, Legendary, Artifact, Heirloom, N/A<br>
+                  <strong>Example:</strong><br>
+                  <code>Head,Frostfire Circlet,Epic,Raid Boss,Naxxramas,Kel'Thuzad,T3,</code><br>
+                  <strong>Note:</strong> Items will be added as custom items that can be edited and removed.
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="tracker.downloadSampleCSV()">
+                  <i class="fas fa-download"></i> Download Sample CSV
+                </button>
+              </div>
+            </div>
+            
+            <div class="alert alert-warning d-none" id="replaceWarning">
+              <strong><i class="fas fa-exclamation-triangle"></i> WARNING:</strong> You have selected <strong>Replace</strong> mode. This will permanently delete all custom items for this character and replace them with the CSV data. This action cannot be undone!
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" id="importBtn" class="btn btn-primary" onclick="tracker.importCSV()">
+              <span id="importBtnText">Import Items</span>
+              <span id="importSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Collection Tag Modal -->
+    <div class="modal fade" id="editCollectionModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Collection Tag</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editCollectionForm">
+              <div class="mb-3">
+                <label for="tagName" class="form-label">Tag Name</label>
+                <input type="text" class="form-control" id="tagName" placeholder="Enter tag name">
+                <div class="form-text">This will rename the tag everywhere it appears.</div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="backgroundColor" class="form-label">Background Color</label>
+                    <input type="color" class="form-control form-control-color" id="backgroundColor" value="#6c757d">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="textColor" class="form-label">Text Color</label>
+                    <input type="color" class="form-control form-control-color" id="textColor" value="#ffffff">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Preview</label>
+                <div id="tagPreview" class="d-flex align-items-center">
+                  <button type="button" class="btn btn-sm phase-pill" id="previewPill" disabled>Sample Tag</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="tracker.saveCollectionTag()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/app.js?v=38"></script>
+  </body>
+</html>
