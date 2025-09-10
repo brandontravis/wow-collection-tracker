@@ -614,6 +614,10 @@ body.dark-theme .quality-n-a {
   border: 1px solid;
   padding: 0.25rem 0.5rem;
   position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: space-between;
+  min-width: fit-content;
 }
 
 .tag-pill-wrapper:hover {
@@ -626,6 +630,8 @@ body.dark-theme .quality-n-a {
   transition: opacity 0.2s ease;
   font-size: 0.7rem;
   padding: 0.1rem 0.2rem;
+  flex-shrink: 0;
+  margin-left: 0.25rem;
 }
 
 /* Show action buttons on wrapper hover */
@@ -637,10 +643,20 @@ body.dark-theme .quality-n-a {
 .tag-pill-main {
   font-size: 0.75rem;
   padding: 0.1rem 0.3rem;
+  flex-grow: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .tag-pill-main:hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Action button container */
+.tag-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 /* Active filter state */
@@ -736,4 +752,19 @@ body.dark-theme .table thead th {
   flex-shrink: 0;
   padding: 0.5rem 0;
   margin: 1rem 0;
+}
+
+/* Item Icons */
+.item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid var(--bs-border-color);
+  object-fit: cover;
+}
+
+.item-icon:hover {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+  cursor: pointer;
 }

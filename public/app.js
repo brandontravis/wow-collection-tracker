@@ -6,6 +6,7 @@ class CollectionTracker {
         this.csvData = [];
         this.sortColumn = '';
         this.sortDirection = 'asc';
+        this.iconCache = JSON.parse(localStorage.getItem('iconCache') || '{}');
         
         this.init();
     }
@@ -361,6 +362,22 @@ class CollectionTracker {
                                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="tracker.openBulkImportModal('${charId}')">
                                     <i class="fas fa-file-import"></i> Bulk Import CSV
                                 </button>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="fas fa-images"></i> Load Icons
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="tracker.loadAllIcons('${charId}', 'missing')">
+                                            <i class="fas fa-question-circle"></i> Load Missing Icons
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="tracker.loadAllIcons('${charId}', 'unmatched')">
+                                            <i class="fas fa-exclamation-triangle"></i> Retry Failed Icons
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="tracker.loadAllIcons('${charId}', 'all')">
+                                            <i class="fas fa-sync"></i> Reload All Icons
+                                        </a></li>
+                                    </ul>
+                                </div>
                                 <button type="button" class="btn btn-outline-danger btn-sm" onclick="tracker.clearTab('${charId}')">
                                     <i class="fas fa-trash-alt"></i> Clear Tab
                                 </button>
@@ -373,9 +390,51 @@ class CollectionTracker {
             <!-- Column Tags Manager -->
             <div id="columnTagsManager-${charId}" class="card mb-3">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-tags text-info"></i> Column Tags Manager
-                    </h5>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-tags text-info"></i> Column Tags Manager
+                        </h5>
+                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#debugPanel-${charId}">
+                            <i class="fas fa-cog"></i> Debug
+                        </button>
+                    </div>
+                    
+                    <!-- Collapsible Debug Panel -->
+                    <div class="collapse mt-3" id="debugPanel-${charId}">
+                        <div class="card card-body bg-light">
+                            <h6 class="text-danger mb-3"><i class="fas fa-exclamation-triangle"></i> Debug Actions</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-danger btn-sm w-100" onclick="tracker.deleteAllTagsByColumn('${charId}', 'collection')">
+                                        <i class="fas fa-trash"></i> Delete All Collection Tags
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-danger btn-sm w-100" onclick="tracker.deleteAllTagsByColumn('${charId}', 'dropType')">
+                                        <i class="fas fa-trash"></i> Delete All Drop Type Tags
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-danger btn-sm w-100" onclick="tracker.deleteAllTagsByColumn('${charId}', 'location')">
+                                        <i class="fas fa-trash"></i> Delete All Location Tags
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-6">
+                                    <button class="btn btn-danger btn-sm w-100" onclick="tracker.deleteAllTags('${charId}')">
+                                        <i class="fas fa-bomb"></i> Delete ALL Tags (All Columns)
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-secondary btn-sm w-100" onclick="tracker.exportTagsDebugInfo('${charId}')">
+                                        <i class="fas fa-download"></i> Export Tags Debug Info
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block">⚠️ These actions will remove tags from both the manager and all items. This cannot be undone!</small>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-body">
                     <ul class="nav nav-tabs mb-3" id="columnTagsTabs-${charId}" role="tablist">
@@ -522,13 +581,14 @@ class CollectionTracker {
                             <thead class="table-light sticky-top">
                                 <tr>
                                     <th width="40" class="text-center"><i class="fas fa-check"></i></th>
+                                    <th width="40" class="text-center">Icon</th>
                                     <th class="sortable" data-sort="slot" style="cursor: pointer;">Slot <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="name" style="cursor: pointer;">Name <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="quality" style="cursor: pointer;">Quality <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="dropType" style="cursor: pointer;">Drop Type <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="location" style="cursor: pointer;">Location <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="details" style="cursor: pointer;">Details <i class="sort-icon"></i></th>
-                                    <th class="sortable" data-sort="collection" style="cursor: pointer;">Phase/Collection <i class="sort-icon"></i></th>
+                                    <th class="sortable" data-sort="collection" style="cursor: pointer;">Collection (Phase) <i class="sort-icon"></i></th>
                                     <th class="sortable" data-sort="notes" style="cursor: pointer;">Notes <i class="sort-icon"></i></th>
                                     <th width="60"></th>
                                 </tr>
@@ -592,7 +652,7 @@ class CollectionTracker {
         if (items.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="10" class="text-center py-4 text-muted">
+                    <td colspan="11" class="text-center py-4 text-muted">
                         <div class="empty-state">
                             <h3>No items found</h3>
                             <p>Try adjusting your filters or add some items.</p>
@@ -607,14 +667,27 @@ class CollectionTracker {
             const itemKey = this.getItemKey(item);
             const isCollected = character.collected[itemKey] || false;
             
+            // Get cached icon only (no API calls during render)
+            const cleanName = item.name.toLowerCase().trim().replace(' (variant)', '');
+            const iconName = this.iconCache[cleanName] || 'inv_misc_questionmark';
+            
             const row = document.createElement('tr');
             row.className = isCollected ? 'row-collected' : '';
+            row.setAttribute('data-item-name', item.name); // For icon updates
             
             row.innerHTML = `
                 <td class="text-center">
                     <input type="checkbox" class="form-check-input collection-checkbox" 
                            ${isCollected ? 'checked' : ''} 
                            onchange="tracker.toggleCollection('${charId}', '${itemKey}', this.checked)">
+                </td>
+                <td class="text-center">
+                    <img src="https://wow.zamimg.com/images/wow/icons/medium/${iconName}.jpg" 
+                         alt="${this.escapeHtml(item.name)}" 
+                         class="item-icon"
+                         data-item-name="${item.name}"
+                         onerror="this.src='https://wow.zamimg.com/images/wow/icons/medium/inv_misc_questionmark.jpg'"
+                         loading="lazy">
                 </td>
                 <td contenteditable="true" data-field="slot" data-char="${charId}" data-index="${index}">${this.escapeHtml(item.slot)}</td>
                 <td contenteditable="true" data-field="name" data-char="${charId}" data-index="${index}" class="quality-${this.getQualityClass(item.quality)}">${this.escapeHtml(item.name)}</td>
@@ -1202,6 +1275,560 @@ class CollectionTracker {
         }
     }
 
+    async getItemIcon(itemName) {
+        if (!itemName) return 'inv_misc_questionmark';
+        
+        const cleanName = itemName.toLowerCase().trim().replace(' (variant)', '');
+        
+        // Check cache first
+        if (this.iconCache[cleanName]) {
+            return this.iconCache[cleanName];
+        }
+        
+        // Query Wowhead API
+        try {
+            const icon = await this.fetchIconFromWowhead(cleanName);
+            this.iconCache[cleanName] = icon;
+            localStorage.setItem('iconCache', JSON.stringify(this.iconCache));
+            return icon;
+        } catch (error) {
+            console.warn(`Icon lookup failed for "${itemName}":`, error);
+            return 'inv_misc_questionmark';
+        }
+    }
+
+    async fetchIconFromWowhead(itemName) {
+        try {
+            // First try: Search for the exact item name
+            let icon = await this.tryWowheadSearch(itemName);
+            if (icon !== 'inv_misc_questionmark') return icon;
+            
+            // Second try: Clean up the name and try again
+            const cleanName = itemName.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+            icon = await this.tryWowheadSearch(cleanName);
+            if (icon !== 'inv_misc_questionmark') return icon;
+            
+            // Third try: Use fallback icon based on item type
+            icon = this.getFallbackIcon(itemName);
+            if (icon !== 'inv_misc_questionmark') {
+                console.log(`Using fallback icon for "${itemName}": ${icon}`);
+                return icon;
+            }
+            
+            throw new Error('No icon found after multiple attempts');
+        } catch (error) {
+            throw new Error(`Wowhead lookup failed: ${error.message}`);
+        }
+    }
+
+    async tryWowheadSearch(itemName) {
+        // Try multiple CORS proxies for better reliability
+        const proxies = [
+            'https://api.allorigins.win/get?url=',
+            'https://corsproxy.io/?',
+            'https://cors-anywhere.herokuapp.com/'
+        ];
+        
+        for (const proxyUrl of proxies) {
+            try {
+                const searchUrl = `https://classic.wowhead.com/search?q=${encodeURIComponent(itemName)}`;
+                const fullUrl = proxyUrl + encodeURIComponent(searchUrl);
+                
+                const response = await fetch(fullUrl, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    signal: AbortSignal.timeout(5000) // 5 second timeout
+                });
+                
+                if (!response.ok) {
+                    console.warn(`Proxy ${proxyUrl} failed with status ${response.status}`);
+                    continue;
+                }
+                
+                const data = await response.json();
+                const html = data.contents || data;
+            
+            // Look for different patterns that Wowhead uses for icons
+            const patterns = [
+                /"icon":"([^"]+)"/,
+                /'icon':'([^']+)'/,
+                /icon\s*=\s*["']([^"']+)["']/,
+                /data-icon\s*=\s*["']([^"']+)["']/,
+                /\/images\/wow\/icons\/medium\/([^.]+)\.jpg/
+            ];
+            
+            for (const pattern of patterns) {
+                const match = html.match(pattern);
+                if (match && match[1]) {
+                    console.log(`Found icon for "${itemName}": ${match[1]}`);
+                    return match[1];
+                }
+            }
+            
+            // Try to find item links and extract icons from them
+            const itemLinkPattern = /\/classic\/item=\d+\/[^"'\s>]+/g;
+            const itemLinks = html.match(itemLinkPattern);
+            
+            if (itemLinks && itemLinks.length > 0) {
+                // Try to fetch the first item page directly
+                const itemPageUrl = `https://classic.wowhead.com${itemLinks[0]}`;
+                return await this.tryDirectItemPage(itemPageUrl);
+            }
+            
+                return 'inv_misc_questionmark';
+            } catch (error) {
+                console.warn(`Proxy ${proxyUrl} failed for "${itemName}":`, error);
+                continue; // Try next proxy
+            }
+        }
+        
+        // If all proxies failed, return fallback
+        console.warn(`All proxies failed for "${itemName}"`);
+        return 'inv_misc_questionmark';
+    }
+
+    async tryDirectItemPage(itemUrl) {
+        try {
+            const proxyUrl = 'https://api.allorigins.win/get?url=';
+            const response = await fetch(proxyUrl + encodeURIComponent(itemUrl));
+            const data = await response.json();
+            const html = data.contents;
+            
+            // Look for icon patterns on the item page
+            const patterns = [
+                /"icon":"([^"]+)"/,
+                /'icon':'([^']+)'/,
+                /\/images\/wow\/icons\/medium\/([^.]+)\.jpg/,
+                /data-icon\s*=\s*["']([^"']+)["']/
+            ];
+            
+            for (const pattern of patterns) {
+                const match = html.match(pattern);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            
+            return 'inv_misc_questionmark';
+        } catch (error) {
+            console.warn(`Direct item page fetch failed:`, error);
+            return 'inv_misc_questionmark';
+        }
+    }
+
+    async loadAllIcons(charId, mode = 'missing') {
+        const character = this.characters[charId];
+        if (!character) return;
+
+        let items = [...this.csvData, ...character.customItems];
+        let itemsToLookup = [];
+
+        // Determine which items need icon lookup based on mode
+        switch (mode) {
+            case 'all':
+                itemsToLookup = items;
+                break;
+            case 'missing':
+                itemsToLookup = items.filter(item => {
+                    const cleanName = item.name.toLowerCase().trim().replace(' (variant)', '');
+                    return !this.iconCache[cleanName];
+                });
+                break;
+            case 'unmatched':
+                itemsToLookup = items.filter(item => {
+                    const cleanName = item.name.toLowerCase().trim().replace(' (variant)', '');
+                    return this.iconCache[cleanName] === 'inv_misc_questionmark' || !this.iconCache[cleanName];
+                });
+                break;
+        }
+
+        if (itemsToLookup.length === 0) {
+            alert(`No icons to load for "${mode}" mode.`);
+            return;
+        }
+
+        // Show persistent toast instead of blocking modal
+        this.showIconLoadingToast(itemsToLookup.length, mode);
+
+        // Process items in smaller batches with longer delays to avoid rate limiting
+        const batchSize = 3; // Reduced from 8 to 3
+        let processed = 0;
+        let failures = 0;
+        let successCount = 0;
+        let baseDelay = 1500; // Start with 1.5 second delay
+
+        for (let i = 0; i < itemsToLookup.length; i += batchSize) {
+            const batch = itemsToLookup.slice(i, i + batchSize);
+            
+            // Process batch in parallel
+            const batchPromises = batch.map(async (item) => {
+                try {
+                    const icon = await this.getItemIcon(item.name);
+                    if (icon === 'inv_misc_questionmark') {
+                        failures++;
+                    } else {
+                        successCount++;
+                    }
+                    this.updateItemIconInTable(charId, item.name, icon);
+                    return { item: item.name, icon, success: icon !== 'inv_misc_questionmark' };
+                } catch (error) {
+                    failures++;
+                    console.warn(`Failed to load icon for ${item.name}:`, error);
+                    return { item: item.name, icon: 'inv_misc_questionmark', success: false };
+                }
+            });
+
+            await Promise.all(batchPromises);
+            processed += batch.length;
+
+            // Update progress toast
+            this.updateIconLoadingToast(processed, itemsToLookup.length, successCount);
+
+            // Adaptive delay based on failure rate
+            const failureRate = (failures / processed) * 100;
+            let currentDelay = baseDelay;
+            
+            if (failureRate > 30) {
+                currentDelay = baseDelay * 2; // 3 seconds if high failure rate
+                console.warn(`High failure rate (${failureRate.toFixed(1)}%), increasing delay to ${currentDelay}ms`);
+            }
+            
+            // Don't delay after the last batch
+            if (i + batchSize < itemsToLookup.length) {
+                await new Promise(resolve => setTimeout(resolve, currentDelay));
+            }
+        }
+
+        // Update final toast and auto-hide
+        const successRate = ((successCount / processed) * 100).toFixed(1);
+        this.showCompletionToast(processed, successCount, failures, successRate);
+        
+        if (failures > processed * 0.3) {
+            console.warn('High failure rate detected. This may be due to rate limiting. Try again later or use smaller batches.');
+        }
+    }
+
+    updateItemIconInTable(charId, itemName, iconName) {
+        const tbody = document.getElementById(`collection-tbody-${charId}`);
+        if (!tbody) return;
+
+        const iconImg = tbody.querySelector(`img[data-item-name="${itemName}"]`);
+        if (iconImg) {
+            iconImg.src = `https://wow.zamimg.com/images/wow/icons/medium/${iconName}.jpg`;
+        }
+    }
+
+    showIconLoadingToast(totalItems, mode) {
+        // Remove existing toast if present
+        const existingToast = document.getElementById('iconLoadingToast');
+        if (existingToast) existingToast.remove();
+
+        const toastHtml = `
+            <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+                <div id="iconLoadingToast" class="toast show" role="alert">
+                    <div class="toast-header">
+                        <i class="fas fa-images text-primary me-2"></i>
+                        <strong class="me-auto">Loading Icons (${mode})</strong>
+                        <button type="button" class="btn-close" onclick="tracker.cancelIconLoading()"></button>
+                    </div>
+                    <div class="toast-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Progress:</span>
+                            <span id="iconProgress">0 / ${totalItems}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div id="iconProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted">Loading in background...</small>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+        this.iconLoadingActive = true;
+    }
+
+    updateIconLoadingToast(current, total, successCount) {
+        const progressText = document.getElementById('iconProgress');
+        const progressBar = document.getElementById('iconProgressBar');
+        
+        if (progressText) {
+            progressText.innerHTML = `${current} / ${total}<br><small class="text-success">${successCount} successful</small>`;
+        }
+        if (progressBar) {
+            const percentage = Math.round((current / total) * 100);
+            progressBar.style.width = `${percentage}%`;
+        }
+    }
+
+    showCompletionToast(processed, successCount, failures, successRate) {
+        // Hide the progress toast first
+        const progressToast = document.getElementById('iconLoadingToast');
+        if (progressToast) progressToast.remove();
+        
+        // Show completion toast
+        const toastHtml = `
+            <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+                <div class="toast show" role="alert" data-bs-autohide="true" data-bs-delay="5000">
+                    <div class="toast-header">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong class="me-auto">Icon Loading Complete</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        <div class="mb-1"><strong>Processed:</strong> ${processed} items</div>
+                        <div class="mb-1 text-success"><strong>Successful:</strong> ${successCount} (${successRate}%)</div>
+                        ${failures > 0 ? `<div class="text-warning"><strong>Failed:</strong> ${failures}</div>` : ''}
+                        ${failures > processed * 0.3 ? '<small class="text-muted d-block mt-2">High failure rate detected - try again later</small>' : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+        this.iconLoadingActive = false;
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            const completionToast = document.querySelector('.toast-container .toast[data-bs-autohide="true"]');
+            if (completionToast) completionToast.closest('.toast-container').remove();
+        }, 5000);
+    }
+
+    cancelIconLoading() {
+        this.iconLoadingActive = false;
+        const toastContainer = document.querySelector('.toast-container');
+        if (toastContainer) toastContainer.remove();
+        // Note: In a more advanced implementation, you could add cancellation logic here
+    }
+    
+    getFallbackIcon(itemName) {
+        const name = itemName.toLowerCase();
+        
+        // Item type patterns for fallback icons
+        const fallbacks = {
+            // Weapons
+            'staff': 'inv_staff_01',
+            'wand': 'inv_wand_01', 
+            'sword': 'inv_sword_01',
+            'dagger': 'inv_weapon_shortblade_01',
+            'mace': 'inv_mace_01',
+            'axe': 'inv_axe_01',
+            'bow': 'inv_weapon_bow_01',
+            'gun': 'inv_weapon_rifle_01',
+            
+            // Armor pieces
+            'robe': 'inv_chest_cloth_01',
+            'tunic': 'inv_chest_leather_01',
+            'breastplate': 'inv_chest_plate01',
+            'chestpiece': 'inv_chest_plate01',
+            'helm': 'inv_helmet_01',
+            'hat': 'inv_helmet_08',
+            'cap': 'inv_helmet_31',
+            'crown': 'inv_crown_01',
+            'boots': 'inv_boots_cloth_01',
+            'gloves': 'inv_gauntlets_04',
+            'gauntlets': 'inv_gauntlets_04',
+            'pants': 'inv_pants_cloth_01',
+            'leggings': 'inv_pants_cloth_01',
+            'belt': 'inv_belt_01',
+            'girdle': 'inv_belt_01',
+            'cloak': 'inv_misc_cape_01',
+            'mantle': 'inv_shoulder_01',
+            'pauldrons': 'inv_shoulder_01',
+            'shoulders': 'inv_shoulder_01',
+            'bracers': 'inv_bracer_01',
+            
+            // Jewelry
+            'ring': 'inv_jewelry_ring_01',
+            'necklace': 'inv_jewelry_necklace_01',
+            'amulet': 'inv_jewelry_necklace_01',
+            'pendant': 'inv_jewelry_necklace_01',
+            'chain': 'inv_jewelry_necklace_01',
+            
+            // Trinkets and items
+            'trinket': 'inv_jewelry_trinket_01',
+            'orb': 'inv_misc_orb_01',
+            'crystal': 'inv_misc_gem_01',
+            'gem': 'inv_misc_gem_01',
+            'stone': 'inv_misc_gem_01',
+            'essence': 'inv_misc_gem_01',
+            
+            // Mounts and pets
+            'mount': 'ability_mount_ridinghorse',
+            'horse': 'ability_mount_ridinghorse',
+            'ram': 'ability_mount_mountainram',
+            'raptor': 'ability_mount_raptor',
+            'tiger': 'ability_mount_jungletiger',
+            'wolf': 'ability_mount_whitewolf',
+            'kodo': 'ability_mount_kodo_01',
+            'whelpling': 'inv_pet_dragon_01',
+            'hatchling': 'inv_pet_dragon_01',
+            'pet': 'inv_pet_01',
+            
+            // Spells and enchants
+            'enchant': 'inv_enchant_formulagood_01',
+            'formula': 'inv_enchant_formulagood_01',
+            'glyph': 'inv_glyph_majorwarrior',
+            'inscription': 'inv_inscription_tradeskill01',
+            'recipe': 'inv_scroll_03',
+            'scroll': 'inv_scroll_03',
+            'tome': 'inv_misc_book_01',
+            'manual': 'inv_misc_book_01',
+            
+            // Quest items
+            'attunement': 'inv_misc_key_01',
+            'key': 'inv_misc_key_01',
+            'quest': 'inv_misc_note_01',
+            
+            // Categories/Collections
+            'faction': 'inv_misc_tournaments_banner_01',
+            'reputation': 'inv_misc_tournaments_banner_01',
+            'title': 'achievement_general',
+            'achievement': 'achievement_general'
+        };
+        
+        // Check for pattern matches
+        for (const [pattern, icon] of Object.entries(fallbacks)) {
+            if (name.includes(pattern)) {
+                return icon;
+            }
+        }
+        
+        return 'inv_misc_questionmark';
+    }
+
+    // Debug Functions
+    deleteAllTagsByColumn(charId, column) {
+        const columnName = column === 'dropType' ? 'Drop Type' : 
+                          column === 'location' ? 'Location' : 'Collection (Phase)';
+        
+        if (!confirm(`⚠️ WARNING: This will delete ALL ${columnName} tags!\n\nThis will:\n- Remove all tags from the manager\n- Clear ${columnName} data from all items\n- Cannot be undone\n\nAre you sure?`)) {
+            return;
+        }
+        
+        console.log(`Debug: Deleting all ${column} tags for character ${charId}`);
+        
+        // Clear the tag set
+        this.columnTags[column].clear();
+        
+        // Remove from all CSV data
+        this.csvData.forEach(item => {
+            if (column === 'collection') {
+                item.collection = '';
+            } else {
+                item[column] = '';
+            }
+        });
+        
+        // Remove from all custom items across all characters
+        Object.values(this.characters).forEach(char => {
+            char.customItems.forEach(item => {
+                if (column === 'collection') {
+                    item.collection = '';
+                } else {
+                    item[column] = '';
+                }
+            });
+        });
+        
+        // Save and refresh
+        this.saveColumnTags();
+        this.saveData();
+        this.populateAllColumnTags();
+        this.renderTable(charId);
+        
+        alert(`✓ All ${columnName} tags deleted successfully!`);
+    }
+    
+    deleteAllTags(charId) {
+        if (!confirm(`⚠️ NUCLEAR WARNING: This will delete ALL tags from ALL columns!\n\nThis will:\n- Remove ALL Collection, Drop Type, and Location tags\n- Clear ALL tag data from all items\n- Reset the entire tag system\n- Cannot be undone\n\nType 'DELETE ALL' to confirm:`)) {
+            return;
+        }
+        
+        const confirmation = prompt('Type "DELETE ALL" to confirm this destructive action:');
+        if (confirmation !== 'DELETE ALL') {
+            alert('Action cancelled - confirmation text did not match.');
+            return;
+        }
+        
+        console.log(`Debug: NUCLEAR - Deleting ALL tags for character ${charId}`);
+        
+        // Clear all tag sets
+        this.columnTags.collection.clear();
+        this.columnTags.dropType.clear();
+        this.columnTags.location.clear();
+        
+        // Remove from all CSV data
+        this.csvData.forEach(item => {
+            item.collection = '';
+            item.dropType = '';
+            item.location = '';
+        });
+        
+        // Remove from all custom items across all characters
+        Object.values(this.characters).forEach(char => {
+            char.customItems.forEach(item => {
+                item.collection = '';
+                item.dropType = '';
+                item.location = '';
+            });
+        });
+        
+        // Clear any custom tag colors
+        localStorage.removeItem('customTagColors');
+        
+        // Save and refresh
+        this.saveColumnTags();
+        this.saveData();
+        this.populateAllColumnTags();
+        this.renderTable(charId);
+        
+        alert('✓ ALL tags deleted successfully! Tag system has been reset.');
+    }
+    
+    exportTagsDebugInfo(charId) {
+        const debugInfo = {
+            timestamp: new Date().toISOString(),
+            character: charId,
+            columnTags: {
+                collection: Array.from(this.columnTags.collection),
+                dropType: Array.from(this.columnTags.dropType),
+                location: Array.from(this.columnTags.location)
+            },
+            customTagColors: JSON.parse(localStorage.getItem('customTagColors') || '{}'),
+            csvDataSample: this.csvData.slice(0, 5).map(item => ({
+                name: item.name,
+                collection: item.collection,
+                dropType: item.dropType,
+                location: item.location
+            })),
+            customItemsSample: this.characters[charId]?.customItems.slice(0, 5).map(item => ({
+                name: item.name,
+                collection: item.collection,
+                dropType: item.dropType,
+                location: item.location
+            })) || []
+        };
+        
+        const dataStr = JSON.stringify(debugInfo, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `tags-debug-${charId}-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        alert('✓ Debug info exported successfully!');
+    }
+
     parseCSV(csvData) {
         const lines = csvData.split('\n').map(line => line.trim()).filter(line => line);
         if (lines.length === 0) {
@@ -1500,7 +2127,7 @@ class CollectionTracker {
             
             // Create wrapper for unified pill design
             const wrapper = document.createElement('div');
-            wrapper.className = 'tag-pill-wrapper d-inline-flex align-items-center rounded-pill me-2 mb-2';
+            wrapper.className = 'tag-pill-wrapper rounded-pill me-2 mb-2';
             wrapper.style.backgroundColor = colors.backgroundColor;
             wrapper.style.borderColor = colors.backgroundColor;
             
@@ -1512,10 +2139,14 @@ class CollectionTracker {
             pill.style.borderRadius = '0';
             pill.style.border = 'none';
             
+            // Create actions container to ensure consistent positioning
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'tag-actions';
+            
             // Add edit button (hover only)
             const editBtn = document.createElement('span');
             editBtn.innerHTML = '<i class="far fa-edit"></i>';
-            editBtn.className = 'tag-action-btn tag-edit-btn ms-1';
+            editBtn.className = 'tag-action-btn tag-edit-btn';
             editBtn.style.cursor = 'pointer';
             editBtn.style.color = colors.textColor;
             editBtn.onclick = (e) => {
@@ -1526,7 +2157,7 @@ class CollectionTracker {
             // Add delete button (hover only)
             const deleteBtn = document.createElement('span');
             deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
-            deleteBtn.className = 'tag-action-btn tag-delete-btn ms-1';
+            deleteBtn.className = 'tag-action-btn tag-delete-btn';
             deleteBtn.style.cursor = 'pointer';
             deleteBtn.style.color = colors.textColor;
             deleteBtn.onclick = (e) => {
@@ -1534,9 +2165,11 @@ class CollectionTracker {
                 this.deleteColumnTag(tag, column);
             };
             
+            // Assemble the structure
+            actionsContainer.appendChild(editBtn);
+            actionsContainer.appendChild(deleteBtn);
             wrapper.appendChild(pill);
-            wrapper.appendChild(editBtn);
-            wrapper.appendChild(deleteBtn);
+            wrapper.appendChild(actionsContainer);
             
             tagList.appendChild(wrapper);
         });
@@ -1576,46 +2209,57 @@ class CollectionTracker {
         
         // If no search term, reset all tags to normal state and show all items
         if (!searchLower) {
-            const allButtons = tagList.querySelectorAll('button');
-            allButtons.forEach(button => {
-                button.style.opacity = '';
-                button.style.order = '';
+            const allWrappers = tagList.querySelectorAll('.tag-pill-wrapper');
+            allWrappers.forEach(wrapper => {
+                wrapper.style.opacity = '';
+                wrapper.style.order = '';
             });
             this.filterTableByTags(charId, column, []);
             return;
         }
 
-        const tagButtons = Array.from(tagList.querySelectorAll('button'));
+        const tagWrappers = Array.from(tagList.querySelectorAll('.tag-pill-wrapper'));
         const matched = [];
         const unmatched = [];
         const matchedTagNames = [];
 
         // Separate matched and unmatched tags
-        tagButtons.forEach(button => {
-            const tagText = button.textContent.toLowerCase();
-            if (tagText.includes(searchLower)) {
-                matched.push(button);
-                matchedTagNames.push(button.textContent.trim());
-            } else {
-                unmatched.push(button);
+        tagWrappers.forEach(wrapper => {
+            const button = wrapper.querySelector('.tag-pill-main');
+            if (button) {
+                const tagText = button.textContent.toLowerCase();
+                if (tagText.includes(searchLower)) {
+                    matched.push(wrapper);
+                    matchedTagNames.push(button.textContent.trim());
+                } else {
+                    unmatched.push(wrapper);
+                }
             }
         });
 
         // Sort matched tags alphabetically
-        matched.sort((a, b) => a.textContent.localeCompare(b.textContent));
+        matched.sort((a, b) => {
+            const aText = a.querySelector('.tag-pill-main').textContent;
+            const bText = b.querySelector('.tag-pill-main').textContent;
+            return aText.localeCompare(bText);
+        });
         
         // Sort unmatched tags alphabetically  
-        unmatched.sort((a, b) => a.textContent.localeCompare(b.textContent));
-
-        // Apply styling and ordering
-        matched.forEach((button, index) => {
-            button.style.opacity = '1';
-            button.style.order = index;
+        unmatched.sort((a, b) => {
+            const aText = a.querySelector('.tag-pill-main').textContent;
+            const bText = b.querySelector('.tag-pill-main').textContent;
+            return aText.localeCompare(bText);
         });
 
-        unmatched.forEach((button, index) => {
-            button.style.opacity = '0.25';
-            button.style.order = matched.length + index;
+        // Apply styling and ordering to wrappers, not buttons
+        matched.forEach((wrapper, index) => {
+            wrapper.style.opacity = '1';
+            wrapper.style.order = index;
+        });
+
+        unmatched.forEach((wrapper, index) => {
+            wrapper.style.opacity = '0.25';
+            wrapper.style.order = matched.length + index;
         });
 
         // Filter table rows based on matched tags
