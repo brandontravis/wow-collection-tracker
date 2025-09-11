@@ -5,20 +5,21 @@ body {
 
 /* Table width and column improvements */
 .container {
-  max-width: 1600px; /* Allow even wider table for increased columns */
+  max-width: 96vw; /* Use 96% of viewport width for better space utilization */
 }
 
-/* Column width optimizations */
+/* Column width optimizations - Adjusted for 96vw and Icon column */
 .table th:nth-child(1) { width: 40px; }   /* Checkbox column */
-.table th:nth-child(2) { width: 80px; }   /* Slot column */
-.table th:nth-child(3) { width: 200px; }  /* Name column - wider */
-.table th:nth-child(4) { width: 100px; }  /* Quality column - wider */
-.table th:nth-child(5) { width: 120px; }  /* Drop Type column */
-.table th:nth-child(6) { width: 210px; }  /* Location column - 50% wider (140px -> 210px) */
-.table th:nth-child(7) { width: 140px; }  /* Details column */
-.table th:nth-child(8) { width: 120px; }  /* Phase/Collection column */
-.table th:nth-child(9) { width: 180px; }  /* Notes column - 50% wider (120px -> 180px) */
-.table th:nth-child(10) { width: 60px; }  /* Actions column */
+.table th:nth-child(2) { width: 40px; }   /* Icon column */
+.table th:nth-child(3) { width: 60px; }   /* Slot column - reduced from 80px */
+.table th:nth-child(4) { width: 280px; }  /* Name column - increased from 200px */
+.table th:nth-child(5) { width: 125px; }  /* Quality column - increased from 110px */
+.table th:nth-child(6) { width: 120px; }  /* Drop Type column */
+.table th:nth-child(7) { width: 195px; }  /* Location column - reduced from 210px */
+.table th:nth-child(8) { width: 180px; }  /* Details column - increased from 140px */
+.table th:nth-child(9) { width: 240px; }  /* Collection column - doubled from 120px */
+.table th:nth-child(10) { width: 200px; } /* Notes column - increased from 180px */
+.table th:nth-child(11) { width: 60px; }  /* Actions column */
 
 /* Quality dropdown styling */
 .table .form-select {
@@ -141,7 +142,7 @@ body {
 }
 
 .quality-uncommon { 
-  color: #1eff00 !important; 
+  color: #28a745 !important; /* WCAG AA compliant green - changed from #1eff00 */
   font-weight: 600; 
 }
 
